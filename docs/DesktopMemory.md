@@ -6,7 +6,7 @@ The Shell estimates headroom from available / total RAM in the existing ten-seco
 metrics snapshot. This is not a stall detector or an OOM policy. The service
 continues sampling normally; the Shell neither changes the system nor kills apps.
 
-| Mode | Enter | Launcher retention after close | Notification prefetch | Side Dock auto-rotation |
+| Mode | Enter | Launcher retention after close | Notification prefetch | Dock auto-rotation |
 | --- | --- | --- | --- | --- |
 | Normal | Default | 3 s | Existing buffer | 30 s |
 | Low | ≤12% | 750 ms | At most one viewport or 600 px, whichever is smaller | 60 s |
@@ -24,7 +24,11 @@ Run `tools/run-tests.sh --all` in a dedicated graphical VM. The logic test
 With a fixture data socket, vary available RAM through 30%, 10%, 4%, 8%, 10%,
 20%, then disconnect and reconnect. Check the table, immediate snapshot on
 reconnect, chart durations, rapid launcher reopen, notification scrolling and
-manual side Dock switching. Use identical resolution, app set and effects for
+manual switching on both Dock orientations. Switch bottom → left → bottom
+with music playing. Verify that only the current carousel is instantiated, the
+editor stays anchored, hover magnification still displaces the slot, and hiding
+all cards releases the slot contents. Check that only a visible full-size clock
+updates every second and compact clocks still update at minute boundaries. Use identical resolution, app set and effects for
 baseline and candidate. Compare five-minute idle Shell PSS and CPU, then repeat
 50 open/close cycles and compare again after a minute at rest. Check for growth,
 jank and lost interactions. Record measurements separately; passing logic tests
