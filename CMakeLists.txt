@@ -146,6 +146,9 @@ if(BUILD_TESTING)
             COMMAND ${KOS_NODE_EXECUTABLE}
                 ${CMAKE_CURRENT_SOURCE_DIR}/shell/desktop/modules/common/test_panel_placement.mjs)
         set_tests_properties(kos-shell.panel-placement PROPERTIES LABELS logic TIMEOUT 10)
+        add_test(NAME kos-shell.desktop-metrics
+            COMMAND ${KOS_NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/status-area/test_desktop_metrics.mjs)
+        set_tests_properties(kos-shell.desktop-metrics PROPERTIES LABELS logic TIMEOUT 10)
         add_test(NAME kos-shell.traffic-history
             COMMAND ${KOS_NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/status-area/test_traffic_history.mjs)
         set_tests_properties(kos-shell.traffic-history PROPERTIES LABELS logic TIMEOUT 10)
