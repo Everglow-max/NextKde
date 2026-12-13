@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import "DesktopMetrics.mjs" as DesktopMetrics
 import qs.desktop.modules.platform
 
 // The Bar thermal indicator, Dock temperature page and DeskCenter system card
@@ -25,16 +26,12 @@ QtObject {
     property real diskUsedBytes: 0
     property real diskTotalBytes: 0
     property var sensors: []
-    property var memoryHistory: []
-    property var cpuHistory: []
-    property var frequencyHistory: []
-    readonly property var memoryHistoryValues: historyValues(memoryHistory)
-    readonly property var cpuHistoryValues: historyValues(cpuHistory)
-    readonly property var frequencyHistoryValues: historyValues(frequencyHistory)
-
-    function historyValues(samples) {
-        return samples.map(sample => sample.value)
-    }
+    property var memoryHistoryValues: []
+    property var cpuHistoryValues: []
+    property var frequencyHistoryValues: []
+    property string memoryMode: "normal"
+    readonly property bool lowMemory: memoryMode !== "normal"
+    readonly property bool criticalMemory: memoryMode === "critical"
 
     // Keep the same ten-second cadence as the service sampler with a little
     // slack so the reloads never synchronize with its writes. The bar's
@@ -63,12 +60,14 @@ QtObject {
                 diskUsedBytes = Number(metrics.diskUsedBytes ?? 0)
                 diskTotalBytes = Number(metrics.diskTotalBytes ?? 0)
                 sensors = Array.isArray(metrics.sensors) ? metrics.sensors : []
-                memoryHistory = normalized(metrics.history, sample => sample.memory)
-                cpuHistory = normalized(metrics.history, sample => sample.cpu)
-                frequencyHistory = normalized(metrics.history, sample => sample.frequencyMhz,
-                                              0, Number.POSITIVE_INFINITY)
+                memoryMode = DesktopMetrics.memoryMode(memoryMode, memoryUsedBytes, memoryTotalBytes)
+                const charts = DesktopMetrics.chartValues(metrics.history, Date.now())
+                memoryHistoryValues = charts.memory
+                cpuHistoryValues = charts.cpu
+                frequencyHistoryValues = charts.frequency
                 ready = true
             } else {
+                memoryMode = "normal"
                 // The service has not been installed or written its first
                 // snapshot yet. Keep the previous values and the callers'
                 // availability fallbacks.
@@ -76,33 +75,13 @@ QtObject {
         })
     }
 
-    // History samples older than one hour or outside the requested range are
-    // dropped; ratio charts use the default 0..1 range and frequency passes
-    // its native MHz range explicitly.
-    function normalized(history, pick, minimum, maximum) {
-        const cutoff = Date.now() - 60 * 60 * 1000
-        const result = []
-        const samples = Array.isArray(history) ? history : []
-        const lowerBound = minimum ?? 0
-        const upperBound = maximum ?? 1
-        for (let i = 0; i < samples.length; i++) {
-            const sample = samples[i]
-            const at = Number(sample?.at ?? 0)
-            const value = Number(sample ? pick(sample) : 0)
-            if (at >= cutoff && Number.isFinite(value)
-                    && value >= lowerBound && value <= upperBound)
-                result.push({ time: at, value: value })
-        }
-        return result
-    }
-
+    // triggeredOnStart owns both initial fetch and reconnect. A separate
+    // reload in either signal would request another full history snapshot.
     property Connections dataTransport: Connections {
         target: DataClient
         function onTransportChanged(connected) {
-            if (connected)
-                service.reload()
+            if (!connected)
+                service.memoryMode = "normal"
         }
     }
-
-    Component.onCompleted: reload()
 }

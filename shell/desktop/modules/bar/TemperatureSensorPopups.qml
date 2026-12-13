@@ -308,7 +308,7 @@ Item {
                             width: parent.width
                             wrapMode: Text.WordWrap
                             text: I18n.tr("Memory trend · last %1 s")
-                                .arg(MetricsService.memoryHistory.length * 10)
+                                .arg(MetricsService.memoryHistoryValues.length * 10)
                             color: Qt.rgba(ThemeService.foregroundColor.r, ThemeService.foregroundColor.g, ThemeService.foregroundColor.b, 0.62)
                             font { family: AppearanceTokens.typography.textFamily; pixelSize: 10 }
                         }
@@ -322,7 +322,7 @@ Item {
                             wrapMode: Text.WordWrap
                             text: I18n.tr("CPU trend · %1% · last %2 s")
                                 .arg(Math.round(MetricsService.cpuUsage * 100))
-                                .arg(MetricsService.cpuHistory.length * 10)
+                                .arg(MetricsService.cpuHistoryValues.length * 10)
                             color: Qt.rgba(ThemeService.foregroundColor.r, ThemeService.foregroundColor.g, ThemeService.foregroundColor.b, 0.62)
                             font { family: AppearanceTokens.typography.textFamily; pixelSize: 10 }
                         }
@@ -338,7 +338,7 @@ Item {
                         wrapMode: Text.WordWrap
                         text: I18n.tr("Avg CPU frequency · %1 MHz · last %2 s")
                             .arg(Math.round(MetricsService.cpuFrequencyMhz))
-                            .arg(MetricsService.frequencyHistory.length * 10)
+                            .arg(MetricsService.frequencyHistoryValues.length * 10)
                         color: Qt.rgba(ThemeService.foregroundColor.r, ThemeService.foregroundColor.g, ThemeService.foregroundColor.b, 0.62)
                         font { family: AppearanceTokens.typography.textFamily; pixelSize: 10 }
                     }

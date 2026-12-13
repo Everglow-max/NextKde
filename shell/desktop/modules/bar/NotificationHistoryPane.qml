@@ -289,7 +289,9 @@ Item {
         // instantiates a bounded number of cards. Instantiating the whole deck
         // in one synchronous refill there stalled the first frames long enough
         // to eat a just-started kinetic flick entirely.
-        cacheBuffer: pane.expanded ? Math.min(2400, 4 * height) : 600
+        cacheBuffer: MetricsService.criticalMemory ? 0
+            : MetricsService.lowMemory ? Math.min(600, height)
+            : pane.expanded ? Math.min(2400, 4 * height) : 600
         activeFocusOnTab: pane.visibleListRect.height > 0
         Accessible.name: I18n.tr("Notification list")
         boundsBehavior: Flickable.StopAtBounds

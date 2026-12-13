@@ -235,8 +235,9 @@ Item {
     }
 
     Timer {
-        interval: 30000
+        interval: MetricsService.lowMemory ? 60000 : 30000
         running: carousel.visible && carousel.autoRotate && !carousel.expanded
+            && !MetricsService.criticalMemory
             && carousel.availablePageCount > 1
         repeat: true
         onTriggered: {
