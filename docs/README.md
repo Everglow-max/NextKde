@@ -8,6 +8,8 @@ The root README introduces the desktop in [English](../README.md), [简体中文
 
 ## Users and releases
 
+[Desktop memory headroom and verification](DesktopMemory.md)
+
 | Topic | Canonical guide |
 | --- | --- |
 | Signed catalogs, third-party sources, update notifications and app submissions | [Applications and services](app-store/SignedCatalog.md), [appCatalog / Qt runtime](https://github.com/NextKde/appCatalog) |
