@@ -15,17 +15,6 @@ Item {
     id: carousel
     signal editRequested()
 
-    // Slide with the magnified row so the information slot keeps its place
-    // between the spreading icons (see DockContainer's hover spread).
-    transform: Translate {
-        x: {
-            let p = carousel.parent
-            while (p && typeof p.spreadFor !== "function")
-                p = p.parent
-            return p ? p.spreadFor(carousel) : 0
-        }
-    }
-
     readonly property int musicPage: 0
     readonly property int weatherPage: 1
     readonly property int clockPage: 2
@@ -50,6 +39,7 @@ Item {
 
     property bool expanded: false
     property bool autoRotate: true
+    property int rotationMs: 30000
 
     readonly property bool hasMusic: MediaService.hasPlayer
     readonly property bool hasWeather: WeatherService.available
@@ -163,7 +153,7 @@ Item {
         previousPage = page
         transitionDirection = direction >= 0 ? 1 : -1
         page = pages[((currentIndex + direction) % pages.length + pages.length) % pages.length]
-        if (resetTimer && autoRotate)
+        if (resetTimer && carouselTimer.running)
             carouselTimer.restart()
     }
 
@@ -219,7 +209,7 @@ Item {
 
     Timer {
         id: carouselTimer
-        interval: 30000
+        interval: carousel.rotationMs
         // Nothing rotates once every card has its own place.
         running: carousel.visible && carousel.autoRotate && !carousel.expanded
             && carousel.availablePageCount > 1
