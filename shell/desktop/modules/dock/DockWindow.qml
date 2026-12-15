@@ -263,6 +263,11 @@ PanelWindow {
 
     Item {
         id: dockWrapper
+        onXChanged: DockWindowAnimationTargetService.schedulePublish()
+        onYChanged: DockWindowAnimationTargetService.schedulePublish()
+        onScaleChanged: DockWindowAnimationTargetService.schedulePublish()
+        onWidthChanged: DockWindowAnimationTargetService.schedulePublish()
+        onHeightChanged: DockWindowAnimationTargetService.schedulePublish()
         // Slide along toward the edge as revealProgress reaches 0. The mask
         // region (dockHitRegion) shares these exact coordinates so input tracks
         // the moving glass.

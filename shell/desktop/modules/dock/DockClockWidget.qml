@@ -28,7 +28,9 @@ Item {
 
     SystemClock {
         id: clock
-        precision: SystemClock.Seconds
+        // Only the full-size foreground card renders seconds.
+        precision: widget.visible && widget.pageActive && !widget.compact
+            ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     DateProjection {

@@ -16,6 +16,7 @@ QtObject {
     property var _icons: []
     property string _lastPayload: ""
     property double _retryAfter: 0
+    property int _settleTicks: 0
 
     function registerIcon(icon) {
         if (!icon || _icons.indexOf(icon) >= 0)
@@ -34,6 +35,9 @@ QtObject {
 
     function schedulePublish() {
         publishTimer.restart()
+        // A slot can keep moving after its own layout signals, for example
+        // during an ancestor's reorder animation. Sample the settling tail.
+        _settleTicks = 3
     }
 
     function _targetEntries() {
@@ -74,8 +78,11 @@ QtObject {
         const entries = _targetEntries()
         // Native publication must run even when our private effect is missing,
         // its payload is unchanged, or HideAnimation=None delegates to KWin.
-        for (let index = 0; index < nativeDelegates.count; index++)
-            nativeDelegates.objectAt(index)?.publish(entries, forceNative === true)
+        if (nativeDelegates.count) {
+            const targets = NativeTarget.indexTargets(entries, WindowService.records)
+            for (let index = 0; index < nativeDelegates.count; index++)
+                nativeDelegates.objectAt(index)?.publish(targets, forceNative === true)
+        }
         const payload = _payload(entries)
         if (payload === _lastPayload || Date.now() < _retryAfter)
             return
@@ -121,19 +128,10 @@ QtObject {
                 lastRect = ""
             }
 
-            function publish(entries, force) {
+            function publish(targets, force) {
                 const ids = model.WinIdList || []
                 const windowId = ids.length ? String(ids[0]) : ""
-                const apps = [model.AppId]
-                for (const record of WindowService.records) {
-                    if (windowId && NativeTarget.windowKey(record.handleId)
-                            === NativeTarget.windowKey(windowId)) {
-                        apps.push(record.identity?.desktopId || "",
-                                  record.identity?.rawAppId || "")
-                        break
-                    }
-                }
-                const entry = NativeTarget.selectTarget(entries, windowId, apps)
+                const entry = NativeTarget.selectTarget(targets, windowId, [model.AppId])
                 const root = entry?.icon.windowAnimationSurface
                 const rect = entry && root ? NativeTarget.surfaceRect(entry.target,
                     entry.icon.surfaceOriginX, entry.icon.surfaceOriginY,
@@ -263,13 +261,16 @@ QtObject {
         onTriggered: service.publishNow()
     }
 
-    // Covers animated Dock layout changes and re-sends after the Effect is
-    // enabled or KWin restarts. Payload equality prevents needless D-Bus calls.
+    // Geometry is event-driven at rest. Keep the independent heartbeat for
+    // native surface creation, effect restarts and failed publications.
     property Timer geometryTimer: Timer {
         interval: 250
         repeat: true
-        running: service._icons.length > 0
-        onTriggered: service.publishNow()
+        running: service._icons.length > 0 && service._settleTicks > 0
+        onTriggered: {
+            service._settleTicks--
+            service.publishNow()
+        }
     }
 
     property Timer heartbeatTimer: Timer {

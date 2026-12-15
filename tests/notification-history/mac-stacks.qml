@@ -54,7 +54,13 @@ Scope {
                                 appName: "QQ"
                                 appIcon: ""
                                 desktopEntry: "org.test.icon"
-                                expanded: true
+                                // Expand only once the delegate's itemsJson binding has a context.
+                                expanded: false
+                                Component.onCompleted: {
+                                    expanded = true
+                                    if (memberKeys.length !== 3 || headerHeight === 0)
+                                        throw new Error("Expected a three-message expanded stack")
+                                }
                                 itemCount: 3
                                 ink: modelData ? "white" : "#222222"
                                 dark: modelData

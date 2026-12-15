@@ -6,6 +6,8 @@
 
 ## 用户与发布
 
+[桌面可用内存余量与验证](DesktopMemory.zh-CN.md)
+
 | 主题 | 权威入口 |
 | --- | --- |
 | 签名目录、第三方源、更新提示与应用上架 | [应用与服务](app-store/SignedCatalog.zh-CN.md)、[appCatalog / Qt runtime](https://github.com/NextKde/appCatalog/blob/main/README.zh-CN.md) |

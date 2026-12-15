@@ -1,6 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { selectTarget, surfaceRect, windowKey } from "../../shell/desktop/modules/dock/NativeMinimizeTarget.mjs";
+import { indexTargets, selectTarget as lookup, surfaceRect, windowKey } from "../../shell/desktop/modules/dock/NativeMinimizeTarget.mjs";
+
+function selectTarget(entries, windowId, apps) {
+    return lookup(indexTargets(entries, []), windowId, apps);
+}
+
+test("a publication preserves first slot and record order across aliases", () => {
+    const first = { target: { appId: "first.desktop" } };
+    const other = { target: { appId: "Other" } };
+    const exact = { target: { windowId: "{A1}", appId: "first" } };
+    const index = indexTargets([first, other, exact, { target: { ...exact.target } }], [
+        { handleId: "{B2}", identity: { desktopId: "other", rawAppId: "First" } },
+        { handleId: "b2", identity: { desktopId: "other" } },
+        { handleId: "C3", identity: { desktopId: "other" } },
+        { handleId: "", identity: { desktopId: "first" } },
+    ]);
+    assert.equal(lookup(index, "a1", ["first"]), exact);
+    assert.equal(lookup(index, "b2", ["other"]), first);
+    assert.equal(lookup(index, "{C3}", []), other);
+    assert.equal(lookup(index, "", ["other"]), other);
+    assert.equal(lookup(index, "", []), null);
+    assert.equal(lookup(indexTargets([other], []), "b2", []), null);
+});
 
 const launcher = { target: { appId: "org.kde.kate.desktop", windowId: "" } };
 const first = { target: { appId: "org.kde.kate.desktop", windowId: "aaaa-bbbb" } };

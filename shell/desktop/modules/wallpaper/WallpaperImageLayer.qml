@@ -81,6 +81,10 @@ Item {
         if (root.transitioning) return
         if (requested === currentImage.source.toString()) {
             nextImage.opacity = 0
+            // A -> B (still loading) -> A cancels B without ever promoting
+            // it. Normal post-transition cleanup still owns outgoing frames.
+            if (!cleanupDelay.running && !cleanupFrames && nextImage.source.toString())
+                nextImage.source = ""
             if (currentImage.status === Image.Ready) {
                 reportReady(requested)
                 reportSettled()

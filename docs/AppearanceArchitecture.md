@@ -61,6 +61,17 @@ use shared components; do not scatter individual style checks throughout every c
 
 ## Icons, geometry and motion
 
+`AppIcon` applies opacity directly to a single color image. Saturation, tint
+and recoloring still select their own renderers. Look up layered artwork only
+for eligible grayscale or tinted icons. Theme changes must still invalidate
+artwork when the provider URL stays the same.
+
+`NotificationIcon` keeps message images ahead of application badges. When a
+named theme icon has another candidate, Qt's `IconImage` reports decode
+errors so the next candidate can take over. The icon provider can otherwise
+return a placeholder with `Image.Ready`. File and content URLs still use
+`AppIcon`. Recreate the renderer on theme changes, even for stable URLs.
+
 Register Shell-owned imagery by stable name in `BundledIcons`; render through `BundledIcon` or
 its registry source. Do not depend on workstation absolute paths or font glyphs. Application
 icons, media art and file thumbnails follow their own contracts. System-theme exceptions such as

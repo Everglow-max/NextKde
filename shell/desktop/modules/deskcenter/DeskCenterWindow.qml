@@ -499,7 +499,9 @@ PanelWindow {
 
     SystemClock {
         id: clock
-        precision: SystemClock.Seconds
+        // The calendar still needs midnight updates when the face is absent.
+        precision: root.visible && !root.timerView && root.placementFor("clock") !== null
+            ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     DateProjection {

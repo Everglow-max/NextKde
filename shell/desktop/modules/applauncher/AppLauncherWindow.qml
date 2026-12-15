@@ -48,7 +48,8 @@ PanelWindow {
     // pays the rebuild. The window itself must stay mapped — Quickshell
     // discards its backing QQuickWindow on visible:false.
     property bool contentAlive: true
-    readonly property int contentGraceMs: 3000
+    readonly property int contentGraceMs: MetricsService.criticalMemory ? 1
+        : MetricsService.lowMemory ? 750 : 3000
 
     readonly property string displayMode: AppLauncherConfigService.displayMode
     readonly property var layoutProfile: AppLauncherConfigService.profileForMode(displayMode)

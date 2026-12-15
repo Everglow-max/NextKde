@@ -1303,37 +1303,51 @@ Item {
         }
 
         // ── Shared music / weather / clock / temperature information slot ──
-        DockInfoCarousel {
-            id: horizontalInfoCarousel
-            cornerRadius: container.surfaceRadius
-            iconSize: container.iconSize
-            dockHeight: container.computedDockHeight
-            widthUnits: container.infoUnits
-            showClock: container.hasClock
-            showTemperature: container.hasTemperature
-            cardOrder: ConfigService.infoCardOrder
-            expanded: container.infoExpanded
-            autoRotate: ConfigService.infoCardAutoRotate
-            onEditRequested: componentEditor.openFor(horizontalInfoCarousel)
-            visible: container.hasInfo && !container.vertical
+        // Own one rigid slot in the hover layout. The unused orientation must
+        // not keep its artwork, popups, clock and effects instantiated.
+        Loader {
+            id: infoSlot
+            active: container.hasInfo
+            visible: active
+            readonly property bool rotate: ConfigService.infoCardAutoRotate && !MetricsService.criticalMemory
+            readonly property int rotationMs: MetricsService.lowMemory ? 60000 : 30000
+            anchors.verticalCenter: parent.verticalCenter
+            sourceComponent: container.vertical ? verticalCards : horizontalCards
+            transform: Translate { x: container.spreadFor(infoSlot) }
         }
 
-        // Counter-rotated, one-line counterpart for side Docks. The parent
-        // Row rotates 90 degrees, so this component keeps text upright while
-        // reserving only two icon lengths along the edge.
-        DockSideInfoCarousel {
-            id: verticalInfoCarousel
-            cornerRadius: container.surfaceRadius
-            iconSize: container.iconSize
-            dockHeight: container.computedDockHeight
-            widthUnits: container.infoUnits
-            showClock: container.hasClock
-            showTemperature: container.hasTemperature
-            cardOrder: ConfigService.infoCardOrder
-            expanded: container.infoExpanded
-            autoRotate: ConfigService.infoCardAutoRotate
-            onEditRequested: componentEditor.openFor(verticalInfoCarousel)
-            visible: container.hasInfo && container.vertical
+        Component {
+            id: horizontalCards
+            DockInfoCarousel {
+                cornerRadius: container.surfaceRadius
+                iconSize: container.iconSize
+                dockHeight: container.computedDockHeight
+                widthUnits: container.infoUnits
+                showClock: container.hasClock
+                showTemperature: container.hasTemperature
+                cardOrder: ConfigService.infoCardOrder
+                expanded: container.infoExpanded
+                autoRotate: infoSlot.rotate
+                rotationMs: infoSlot.rotationMs
+                onEditRequested: componentEditor.openFor(infoSlot)
+            }
+        }
+
+        Component {
+            id: verticalCards
+            DockSideInfoCarousel {
+                cornerRadius: container.surfaceRadius
+                iconSize: container.iconSize
+                dockHeight: container.computedDockHeight
+                widthUnits: container.infoUnits
+                showClock: container.hasClock
+                showTemperature: container.hasTemperature
+                cardOrder: ConfigService.infoCardOrder
+                expanded: container.infoExpanded
+                autoRotate: infoSlot.rotate
+                rotationMs: infoSlot.rotationMs
+                onEditRequested: componentEditor.openFor(infoSlot)
+            }
         }
 
         DockDivider {

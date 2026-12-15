@@ -13,16 +13,6 @@ Item {
     id: carousel
     signal editRequested()
 
-    // Slide with the magnified row (see DockContainer's hover spread).
-    transform: Translate {
-        x: {
-            let p = carousel.parent
-            while (p && typeof p.spreadFor !== "function")
-                p = p.parent
-            return p ? p.spreadFor(carousel) : 0
-        }
-    }
-
     readonly property int musicPage: 0
     readonly property int weatherPage: 1
     readonly property int clockPage: 2
@@ -46,6 +36,7 @@ Item {
     property bool showTemperature: true
     property bool expanded: false
     property bool autoRotate: true
+    property int rotationMs: 30000
     readonly property bool hasMusic: MediaService.hasPlayer
     readonly property bool hasWeather: WeatherService.available
     readonly property var player: MediaService.activePlayer
@@ -235,7 +226,7 @@ Item {
     }
 
     Timer {
-        interval: 30000
+        interval: carousel.rotationMs
         running: carousel.visible && carousel.autoRotate && !carousel.expanded
             && carousel.availablePageCount > 1
         repeat: true

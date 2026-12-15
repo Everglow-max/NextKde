@@ -432,6 +432,13 @@ and reports any remaining need to restart the session. Never report fallback as
 the native effect running. `kos-settings.native-genie-upgrade` covers these
 upgrade/failure branches through an injectable runtime, without depending on
 the test host's enabled effects.
+
+Each geometry publication indexes window UUIDs and grouped app IDs once.
+Exact windows win, then the earliest matching grouped slot across aliases.
+Layout signals restart the 80 ms publication delay and allow three 250 ms
+samples to catch parent animations. The three-second heartbeat still forces
+native publication after the Dock settles.
+
 Close/open animation settings remain independent. `tests/dock/native-target.test.mjs`
 covers identity precedence and coordinate conversion, while the offscreen
 `native-target` runtime case loads the production service to exercise publication,

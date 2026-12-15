@@ -106,6 +106,7 @@
     "kos-shell.dock-native-target",
     "kos-shell.dock-selection-highlight",
     "kos-shell.desktop-lyrics",
+    "kos-shell.desktop-idle",
     "kos-shell.notification-policy-production",
     "kos-shell.notification-pane",
     "kos-shell.notification-open",
