@@ -17,7 +17,18 @@ memory data and disconnects restore normal behavior. Manual navigation, notifica
 records, open launcher contents and compositor effects are not changed. Faster
 reclamation trades off against the cost of reopening or scrolling.
 
+## Idle work
+
+Hiding the activity card stops its periodic snapshot reads. Foreground tracking
+continues, including the report after reconnect. A visible card refreshes on
+show and reconnect through the same timer. The desktop clock uses minute
+precision for calendar rollover while the face is absent or the timer page is
+selected. The Dock detail clock only runs on the visible time page.
+
 ## Acceptance (dedicated VM or hosted CI only)
+
+Run `kos-shell.desktop-idle` for visibility, reconnect and icon opacity.
+Check the timer page, clock popup and date rollover in the graphical session.
 
 Run `tools/run-tests.sh --all` in a dedicated graphical VM. The logic test
 `kos-shell.desktop-metrics` covers thresholds, recovery and chart filtering.

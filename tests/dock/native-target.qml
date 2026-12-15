@@ -41,6 +41,10 @@ Item {
             compare(calls[calls.length - 1].y, 50)
             compare(calls[calls.length - 1].width, 45)
             verify(PlatformClient.calls > 0, "private effect failure was exercised")
+            tryCompare(service.geometryTimer, "running", false, 1800)
+            verify(service.heartbeatTimer.running, "steady geometry keeps the recovery heartbeat")
+            service.schedulePublish()
+            verify(service.geometryTimer.running, "a layout change resumes geometry sampling")
 
             // Native publication survives the private effect's retry backoff.
             icon.target = { appId: icon.appId, windowId: "aaaa-bbbb",

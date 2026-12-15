@@ -464,6 +464,11 @@ if(BUILD_TESTING)
                     ${CMAKE_CURRENT_SOURCE_DIR}/tests/notification-history/run-icons.mjs
                     ${KOS_QUICKSHELL_EXECUTABLE})
             set_tests_properties(kos-shell.notification-source-icons PROPERTIES LABELS ui TIMEOUT 15)
+            add_test(NAME kos-shell.desktop-idle
+                COMMAND ${KOS_NODE_EXECUTABLE}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/tests/desktop-idle/run.mjs
+                    ${KOS_QUICKSHELL_EXECUTABLE})
+            set_tests_properties(kos-shell.desktop-idle PROPERTIES LABELS "ui;headless" TIMEOUT 15)
             find_program(KOS_DBUS_RUN_SESSION_EXECUTABLE NAMES dbus-run-session)
             find_program(KOS_GDBUS_EXECUTABLE NAMES gdbus)
             if(KOS_DBUS_RUN_SESSION_EXECUTABLE AND KOS_GDBUS_EXECUTABLE)

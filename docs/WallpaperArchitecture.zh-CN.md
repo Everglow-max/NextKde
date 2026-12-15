@@ -8,6 +8,7 @@
 ## 所有权
 
 - `WallpaperService.qml` 管原图、模式、过渡、最近使用、轮播和接管；`WallpaperImageLayer.qml` 按输出绘制，限制过渡纹理并延后清理。
+  重新选择当前显示的图像会取消尚未完成的下一张图片加载，保留过渡占用的退出纹理。
   不为局部动画强制全局 Qt 渲染循环。
 - `WallpaperPreviewService.qml` 管多输出可取消草稿：Enter 确认，Esc/关闭取消；与已确认状态隔离。
 - `SpatialWallpaperService.qml` 请求素材，`DepthWallpaperLayer.qml` 显示；失败保留普通壁纸。

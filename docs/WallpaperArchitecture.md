@@ -10,7 +10,9 @@ owns the theme host contract. This document owns runtime orchestration.
 
 - `WallpaperService.qml` owns original image, mode, transitions, recent images, slideshow and takeover.
   `WallpaperImageLayer.qml` draws normal images per output, with bounded transition textures and
-  deferred cleanup. Do not force a global Qt render loop to hide a local animation issue.
+  deferred cleanup. Returning to the displayed image cancels a pending decode
+  without tearing down a transition that still owns its outgoing texture.
+  Do not force a global Qt render loop to hide a local animation issue.
 - `WallpaperPreviewService.qml` owns a cancellable draft across outputs: Enter confirms; Escape/close
   cancels. Keep confirmed state separate from preview playlists, colors and frequency.
 - `SpatialWallpaperService.qml` requests prepared assets; `DepthWallpaperLayer.qml` renders them.

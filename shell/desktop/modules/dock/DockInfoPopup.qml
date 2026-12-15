@@ -43,6 +43,7 @@ AnimatedPopupWindow {
 
     SystemClock {
         id: clock
+        enabled: popup.visible && popup.page === 2
         precision: SystemClock.Seconds
     }
 

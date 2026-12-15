@@ -1,25 +1,64 @@
 // KWin UUIDs, never WindowService's synthetic window-N action handles.
 export function windowKey(value) {
-    return String(value || "").replace(/^\{|\}$/g, "").toLowerCase();
+    const id = String(value || "");
+    const start = id.startsWith("{") ? 1 : 0;
+    const end = id.endsWith("}") ? id.length - 1 : id.length;
+    return id.slice(start, end).toLowerCase();
 }
 
 function appKey(value) {
-    return String(value || "").trim().toLowerCase()
-        .replace(/\.desktop$/, "").replace(/\s+/g, "-");
+    let name = String(value || "").trim().toLowerCase();
+    if (name.endsWith(".desktop")) name = name.slice(0, -8);
+    return /\s/.test(name) ? name.replace(/\s+/g, "-") : name;
 }
 
-export function selectTarget(entries, windowId, appIds) {
-    const wanted = windowKey(windowId);
-    const exact = entries.find(entry => wanted
-        && windowKey(entry.target.windowId) === wanted);
-    if (exact)
-        return exact;
+// One short-lived index per geometry snapshot. The first matching slot wins,
+// including when desktop and raw application IDs match different launchers.
+export function indexTargets(entries, records) {
+    const windows = new Map();
+    const groups = new Map();
+    const identities = new Map();
+    for (let i = 0; i < entries.length; ++i) {
+        const entry = entries[i];
+        if (entry.target.windowId) {
+            const key = windowKey(entry.target.windowId);
+            if (key && !windows.has(key)) windows.set(key, entry);
+        } else {
+            const key = appKey(entry.target.appId);
+            if (key && !groups.has(key)) groups.set(key, i);
+        }
+    }
+    if (groups.size) {
+        for (const record of records) {
+            const key = windowKey(record.handleId);
+            if (key && !windows.has(key) && !identities.has(key))
+                identities.set(key, record.identity);
+        }
+    }
+    return { entries, windows, groups, identities };
+}
 
-    const apps = appIds.map(appKey).filter(Boolean);
-    // A grouped launcher represents all its windows. A different window's
-    // separate icon must never become this window's fallback endpoint.
-    return entries.find(entry => !entry.target.windowId
-        && apps.includes(appKey(entry.target.appId))) || null;
+export function selectTarget(index, windowId, appIds) {
+    const key = windowKey(windowId);
+    const exact = index.windows.get(key);
+    if (exact) return exact;
+    if (!index.groups.size) return null;
+
+    let first = index.entries.length;
+    for (const app of appIds) {
+        const position = index.groups.get(appKey(app));
+        if (position !== undefined && position < first) first = position;
+    }
+    const identity = index.identities.get(key);
+    if (identity && first > 0) {
+        const desktop = index.groups.get(appKey(identity.desktopId));
+        if (desktop !== undefined && desktop < first) first = desktop;
+        if (identity.rawAppId && identity.rawAppId !== appIds[0]) {
+            const raw = index.groups.get(appKey(identity.rawAppId));
+            if (raw !== undefined && raw < first) first = raw;
+        }
+    }
+    return index.entries[first] || null;
 }
 
 export function surfaceRect(target, originX, originY, surfaceWidth, surfaceHeight) {

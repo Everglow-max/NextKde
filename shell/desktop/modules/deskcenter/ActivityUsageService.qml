@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import qs.desktop.modules.common
 import qs.desktop.modules.platform
 import qs.desktop.modules.dock
 
@@ -88,7 +89,10 @@ QtObject {
     property Timer refreshTimer: Timer {
         interval: 10000
         repeat: true
+        // Only the card reads snapshots. Keep tracking focus even when it is
+        // hidden, and catch up immediately on show or reconnect.
         running: DataClient.socket.connected
+            && !AppearanceConfigService.isDeskCenterWidgetHidden("activity")
         triggeredOnStart: true
         onTriggered: service.reload()
     }
@@ -96,7 +100,6 @@ QtObject {
         target: DataClient
         function onTransportChanged(connected) {
             if (connected) {
-                service.reload()
                 // active-app is a fire-and-forget write that fails fast while
                 // disconnected; re-report the foreground app or attribution
                 // stays stale until the next focus change.
@@ -104,5 +107,4 @@ QtObject {
             }
         }
     }
-    Component.onCompleted: reload()
 }

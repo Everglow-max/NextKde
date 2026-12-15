@@ -233,9 +233,7 @@ Item {
         if (animationIconSource.startsWith("image://icon//"))
             animationIconSource = animationIconSource.substring("image://icon/".length)
         // Bundled icons are inline data URIs. KWin reads that field as a file
-        // path, so send nothing (the effect falls back to EffectWindow::icon())
-        // rather than pushing kilobytes of base64 through the payload that is
-        // republished four times a second.
+        // path, so send nothing (the effect falls back to EffectWindow::icon()).
         if (animationIconSource.startsWith("data:"))
             animationIconSource = ""
         return {
@@ -263,6 +261,13 @@ Item {
     onIconSourceChanged: DockWindowAnimationTargetService.schedulePublish()
     onVisibleChanged: DockWindowAnimationTargetService.schedulePublish()
     onIconSizeChanged: DockWindowAnimationTargetService.schedulePublish()
+    onXChanged: DockWindowAnimationTargetService.schedulePublish()
+    onYChanged: DockWindowAnimationTargetService.schedulePublish()
+    onSurfaceOriginXChanged: DockWindowAnimationTargetService.schedulePublish()
+    onSurfaceOriginYChanged: DockWindowAnimationTargetService.schedulePublish()
+    onIsDraggingChanged: DockWindowAnimationTargetService.schedulePublish()
+    onDockEdgeChanged: DockWindowAnimationTargetService.schedulePublish()
+    onTargetScreenChanged: DockWindowAnimationTargetService.schedulePublish()
 
     // Reserve the background's outer slot for every app icon. Only the active
     // window paints it; reserving the slot prevents focus changes from moving

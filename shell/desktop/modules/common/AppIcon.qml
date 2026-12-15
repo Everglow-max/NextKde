@@ -12,10 +12,10 @@ Item {
     property string source: ""
     property bool layeredEnabled: true
     property string failedLayeredSource: ""
-    readonly property var layeredArtwork: layeredEnabled && !recolorEnabled
+    readonly property var layeredArtwork: layeredEnabled && !recolorEnabled && !fontGlyph
+        && (saturation !== 1.0 || tintEnabled !== 0.0)
         ? LayeredIconThemeService.artwork(source) : null
     readonly property bool useLayers: layeredArtwork !== null
-        && (saturation !== 1.0 || tintEnabled !== 0.0)
         && failedLayeredSource !== source
     onSourceChanged: failedLayeredSource = ""
     onLayeredArtworkChanged: failedLayeredSource = ""
@@ -47,12 +47,10 @@ Item {
         Math.min(width, height)
         * (source.startsWith("image://") ? 1 : Math.max(1, Screen.devicePixelRatio))))
 
-    // The shader pass only earns its FBO when it actually rewrites pixels:
-    // desaturation, tonal tint, or the dimmed monochrome opacity. In the
-    // default color mode these inputs are identity, so the icon draws directly
-    // and skips both the FBO allocation and the second rasterization.
+    // Qt Quick already multiplies a single image's premultiplied pixels by
+    // its opacity. Only colour changes need the offscreen texture and shader.
     readonly property bool needsEffect: saturation !== 1.0
-        || tintEnabled !== 0.0 || opacityMultiplier !== 1.0 || recolorEnabled
+        || tintEnabled !== 0.0 || recolorEnabled
 
     // The artwork is two components rather than one tree with a binding on
     // `layer.enabled`, and that is load-bearing. Enabling a layer on an item
@@ -103,6 +101,7 @@ Item {
         id: directIcon
 
         IconImage {
+            opacity: root.opacityMultiplier
             readonly property int imageStatus: backer.status
             readonly property real paintedWidth: backer.paintedWidth
             readonly property real paintedHeight: backer.paintedHeight

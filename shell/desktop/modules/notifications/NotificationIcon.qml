@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls.impl as ControlsImpl
 import qs.desktop.modules.common
 
 // Shared by popup artwork and history/source badges. Notification images are
@@ -58,8 +59,26 @@ Item {
     }
     readonly property bool usesFallback: candidateIndex >= candidates.length
     readonly property string source: candidates[candidateIndex] || ""
+    // The icon provider can return a ready placeholder for a corrupt theme
+    // file. Let Qt report decode errors when another candidate can take over.
+    readonly property string themeSource: {
+        if (candidateIndex + 1 >= candidates.length || !source.startsWith("image://icon/"))
+            return ""
+        const name = source.substring("image://icon/".length)
+        return /[/:?#]/.test(name) ? "" : name
+    }
     readonly property int imageStatus: renderer.item?.imageStatus ?? Image.Null
     onCandidatesChanged: candidateIndex = 0
+    onImageStatusChanged: {
+        if (imageStatus !== Image.Error || usesFallback) return
+        const failedSource = source
+        const failedIndex = candidateIndex
+        Qt.callLater(function() {
+            if (root.source === failedSource && root.candidateIndex === failedIndex
+                    && root.imageStatus === Image.Error && !root.usesFallback)
+                root.candidateIndex++
+        })
+    }
 
     Connections {
         target: IconThemeReloadService
@@ -79,19 +98,22 @@ Item {
         id: renderer
         anchors.fill: parent
         visible: !root.usesFallback
-        sourceComponent: AppIcon {
+        sourceComponent: root.themeSource ? themedIcon : appArtwork
+    }
+    Component {
+        id: themedIcon
+        ControlsImpl.IconImage {
+            name: root.themeSource
+            color: "transparent"
+            cache: IconThemeReloadService.pixmapCacheAllowed
+            readonly property int imageStatus: status
+        }
+    }
+    Component {
+        id: appArtwork
+        AppIcon {
             source: root.source
             asynchronous: false
-            onImageStatusChanged: {
-                if (imageStatus !== Image.Error || root.usesFallback) return
-                const failedSource = source
-                const failedIndex = root.candidateIndex
-                Qt.callLater(function() {
-                    if (root.source === failedSource && root.candidateIndex === failedIndex
-                            && root.imageStatus === Image.Error && !root.usesFallback)
-                        root.candidateIndex++
-                })
-            }
         }
     }
     BundledIcon {
